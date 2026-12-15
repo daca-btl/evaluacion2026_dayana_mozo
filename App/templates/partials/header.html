@@ -43,7 +43,7 @@
         <a
           class="navbar-glass__link nav-link text-dark small fw-bold px-1.5 px-xl-2.5 py-1 text-nowrap {% if request.resolver_match.url_name in 'mis_calificaciones listar_calificaciones' %}active text-success{% endif %}"
           href="{% if user.is_authenticated and user.is_staff or user.is_superuser or user.rol == 'ADMIN' %}{% url 'listar_calificaciones' %}{% else %}{% url 'mis_calificaciones' %}{% endif %}"
-          ><i class="bi bi-star-fill me-1"></i>CALIFICACIONES</a
+          ><i class="bi bi-star-fill me-1"></i>dayanita</a
         >
       </li>
       <li>

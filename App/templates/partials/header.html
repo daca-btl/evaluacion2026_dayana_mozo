@@ -1,0 +1,133 @@
+{% load static %}
+
+<!-- ── Navbar Principal ── -->
+<nav
+  class="navbar navbar-light navbar-glass border-bottom px-2 px-md-3 py-1.5 fixed-top rounded-bottom-2 shadow-sm"
+>
+  <div
+    class="container-fluid d-flex align-items-center justify-content-between flex-nowrap"
+  >
+    <!-- Logo -->
+    <a
+      class="navbar-brand m-0 d-flex align-items-center text-dark py-0 flex-shrink-0"
+      href="/"
+    >
+      <span class="fw-bold me-1 me-sm-2 d-none d-sm-inline">MONAGUA</span>
+      <img
+        src="{% static 'img/Logo.webp' %}"
+        alt="Monagua"
+        width="40"
+        height="40"
+      />
+    </a>
+
+    <!-- Links centrales (Visibles en pantallas de escritorio >= 992px, incluyendo 1080px, sin desbordamiento) -->
+    <ul
+      class="nav justify-content-center d-none d-lg-flex m-0 gap-1 gap-xl-2 gap-xxl-3 flex-nowrap align-items-center"
+    >
+      <li>
+        <a
+          class="navbar-glass__link nav-link text-dark small fw-bold px-1.5 px-xl-2.5 py-1 text-nowrap"
+          href="/"
+          ><i class="bi bi-house-door me-1"></i>INICIO</a
+        >
+      </li>
+      <li>
+        <a
+          class="navbar-glass__link nav-link text-dark small fw-bold px-1.5 px-xl-2.5 py-1 text-nowrap"
+          href="{% url 'tours' %}"
+          ><i class="bi bi-geo-alt me-1"></i>TOURS</a
+        >
+      </li>
+      <li>
+        <a
+          class="navbar-glass__link nav-link text-dark small fw-bold px-1.5 px-xl-2.5 py-1 text-nowrap {% if request.resolver_match.url_name in 'mis_calificaciones listar_calificaciones' %}active text-success{% endif %}"
+          href="{% if user.is_authenticated and user.is_staff or user.is_superuser or user.rol == 'ADMIN' %}{% url 'listar_calificaciones' %}{% else %}{% url 'mis_calificaciones' %}{% endif %}"
+          ><i class="bi bi-star-fill me-1"></i>CALIFICACIONES</a
+        >
+      </li>
+      <li>
+        <a
+          class="navbar-glass__link nav-link text-dark small fw-bold px-1.5 px-xl-2.5 py-1 text-nowrap {% if request.resolver_match.url_name == 'nosotros' %}active text-success{% endif %}"
+          href="{% url 'nosotros' %}"
+          
+          ><i class="bi bi-people me-1"></i>NOSOTROS</a
+        >
+      </li>
+      <li>
+        <a
+          class="navbar-glass__link nav-link text-dark small fw-bold px-1.5 px-xl-2.5 py-1 text-nowrap {% if request.resolver_match.url_name == 'blog' %}active text-success{% endif %}"
+          href="{% url 'blog' %}"
+          ><i class="bi bi-journal-text me-1"></i>BLOG</a
+        >
+      </li>
+    </ul>
+
+    <!-- Lado Derecho: Acciones de Usuario -->
+    <div class="d-flex align-items-center gap-1 gap-md-2 flex-shrink-0">
+      {% if user.is_authenticated %}
+      <div class="dropdown">
+        <a
+          class="dropdown-toggle btn btn-outline-success rounded-pill px-2 py-1 d-flex align-items-center gap-2 shadow-none border-0 border-md"
+          href="#"
+          id="navbarDropdown"
+          role="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+          aria-label="Menú de usuario"
+        >
+          {% if user.imagen_perfil %}
+          <img
+            src="{{ user.imagen_perfil.url }}"
+            alt="Perfil"
+            width="24"
+            height="24"
+            class="rounded-circle object-fit-cover"
+          />
+          {% else %}
+          <i class="bi bi-person-circle fs-5"></i>
+          {% endif %}
+          <span class="d-none d-md-inline small fw-bold"
+            >@{{ user.username }}</span
+          >
+        </a>
+        <ul
+          class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 mt-2"
+        >
+          {% include 'partials/boton_desplegable_usuario.html' %}
+        </ul>
+      </div>
+      {% else %}
+      <a
+        class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-bold"
+        href="{% url 'login' %}"
+        >Acceder
+      </a>
+      {% endif %}
+
+      <!-- Mis Reservas (solo para turistas/clientes) -->
+      {% if not user.is_authenticated or user.rol != 'ADMIN' %}
+      <a
+        class="btn btn-link text-dark p-2 position-relative shadow-none"
+        href="{% url 'mis_reservas_usuario' %}"
+        aria-label="Ver mis reservas"
+      >
+        <i class="bi bi-calendar-check fs-5" aria-hidden="true"></i>
+      </a>
+      {% endif %}
+
+      <!-- Menú de hamburguesa -->
+      <button
+        class="navbar-toggler border-0 shadow-none p-1 ms-1 d-flex align-items-center justify-content-center text-dark"
+        type="button"
+        data-bs-toggle="offcanvas"
+        data-bs-target="#menuPremium"
+        aria-controls="menuPremium"
+        aria-label="Menú de hamburguesa"
+      >
+        <i class="fa-solid fa-bars fs-4" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+{% include 'partials/menu_hamburguesa.html' %}

@@ -1,0 +1,14 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: dockerfile
+    command: sh -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn core.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 120"
+    volumes:
+      - .:/App
+    ports:
+      - "8000:8000"
+    environment:
+      DEBUG: "0"
+      SECURE_SSL_REDIRECT: "0"
+      ALLOWED_HOSTS: "localhost,127.0.0.1,0.0.0.0,host.docker.internal"

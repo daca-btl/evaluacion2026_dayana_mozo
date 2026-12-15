@@ -1,0 +1,166 @@
+{% extends "usuario/base-turista-dashboard.html" %}
+{% load static humanize %}
+
+{% block title %}Enviar Comprobante | Monagua{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="row align-items-center mb-4 g-3">
+        <div class="col-md-8">
+            <span class="badge bg-success bg-opacity-10 text-white px-3 py-2 rounded-pill mb-2 fw-bold">PROCESO DE PAGO</span>
+            <h2 class="display-6 fw-bold text-dark mb-1">
+                <i class="bi bi-receipt-cutoff text-success me-2"></i>Enviar Comprobante
+            </h2>
+            <p class="text-muted mb-0">Adjunta el recibo o captura de tu transferencia bancaria para verificar tu reserva.</p>
+        </div>
+        <div class="col-md-4 text-md-end text-start">
+            <a href="{% url 'mis_comprobantes' %}" class="btn btn-outline-success rounded-pill px-4 py-2 fw-bold shadow-sm">
+                <i class="bi bi-clock-history me-1"></i> Ver Historial
+            </a>
+        </div>
+    </div>
+
+
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
+                <div class="card-body p-0 d-flex align-items-center justify-content-between">
+                    <div class="text-start">
+                        <span class="text-uppercase text-muted small fw-bold d-block mb-1 u-style-e2eb0d8e">Pendientes</span>
+                        <h3 class="fw-bold text-warning mb-0">{{ total_pendientes }}</h3>
+                    </div>
+                    <div class="bg-warning bg-opacity-10 text-warning rounded-4 p-3 fs-3">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
+                <div class="card-body p-0 d-flex align-items-center justify-content-between">
+                    <div class="text-start">
+                        <span class="text-uppercase text-muted small fw-bold d-block mb-1 u-style-e2eb0d8e">Monto Aprobado</span>
+                        <h3 class="fw-bold text-success mb-0">COP ${{ total_aprobados|floatformat:0|intcomma }}</h3>
+                    </div>
+                    <div class="bg-success bg-opacity-10 text-white rounded-4 p-3 fs-3">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
+                <div class="card-body p-0 d-flex align-items-center justify-content-between">
+                    <div class="text-start">
+                        <span class="text-uppercase text-muted small fw-bold d-block mb-1 u-style-e2eb0d8e">Rechazados</span>
+                        <h3 class="fw-bold text-danger mb-0">{{ total_rechazados }}</h3>
+                    </div>
+                    <div class="bg-danger bg-opacity-10 text-danger rounded-4 p-3 fs-3">
+                        <i class="bi bi-x-circle-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card border-0 shadow rounded-4 bg-white">
+                <div class="card-header bg-success bg-opacity-10 border-0 p-4 rounded-top-4">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-send-check text-success fs-3 me-3"></i>
+                        <div>
+                            <h5 class="mb-0 fw-bold text-white emphasis">Registrar Pago</h5>
+                            <p class="text-white small mb-0">Rellena el formulario con los detalles exactos de tu transacción.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="post" enctype="multipart/form-data" action="{% url 'enviar_comprobante' %}" id="formComprobante">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="form-group col-md-12 mb-3">
+                                <label id="id_reserva_label" for="id_reserva" class="form-label requiredField">
+                                    {% if selected_tipo == 'penalidad' %}Penalidad a Vincular{% else %}Reserva a Vincular{% endif %}
+                                    <span class="asteriskField">*</span>
+                                </label>
+                                <select name="reserva" id="id_reserva" class="form-select" required data-selected-tipo="{{ selected_tipo|default:'reserva' }}" data-selected-id="{{ selected_reserva_id|default:'' }}">
+                                    <option value="">— Selecciona la {% if selected_tipo == 'penalidad' %}penalidad{% else %}reserva{% endif %} —</option>
+                                    {% for r in reservas_elegibles %}
+                                        {% if r.estado_cancelacion == 'aprobada' and r.penalidad and r.penalidad > 0 %}
+                                            <option value="{{ r.id }}" data-tipo="penalidad" data-monto="COP ${{ r.penalidad|floatformat:0|intcomma }}" {% if selected_reserva_id|default:'' == r.id|stringformat:'s' or selected_tipo == 'penalidad' and not selected_reserva_id and forloop.counter0 == 0 %}selected{% endif %}>
+                                                [Multa] {{ r.paquete.nombre }} — Valor: COP ${{ r.penalidad|floatformat:0|intcomma }}
+                                            </option>
+                                        {% else %}
+                                            <option value="{{ r.id }}" data-tipo="reserva" data-monto="COP ${{ r.monto_total|floatformat:0|intcomma }}" {% if selected_reserva_id|default:'' == r.id|stringformat:'s' %}selected{% endif %}>
+                                                [Reserva] {{ r.paquete.nombre }} — Valor: COP ${{ r.monto_total|floatformat:0|intcomma }} (Fecha: {{ r.fecha_inicio|date:"d/m/Y" }})
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-6 mb-3">
+                                <label for="id_referencia" class="form-label requiredField">Nº de Referencia / Transacción<span class="asteriskField">*</span></label>
+                                <input type="text" name="referencia" maxlength="100" class="textinput form-control" required id="id_referencia" placeholder="Ej. CUS-123456789">
+                            </div>
+                            <div class="form-group col-md-6 mb-3">
+                                <label for="id_banco_origen" class="form-label requiredField">Banco o Medio de Pago<span class="asteriskField">*</span></label>
+                                <select name="banco_origen" class="select form-select" required id="id_banco_origen">
+                                    <option value="" selected>— Selecciona el banco o medio de pago —</option>
+                                    <option value="Nequi">Nequi</option>
+                                    <option value="Daviplata">Daviplata</option>
+                                    <option value="Bancolombia">Bancolombia</option>
+                                    <option value="Banco de Bogotá">Banco de Bogotá</option>
+                                    <option value="Davivienda">Davivienda</option>
+                                    <option value="BBVA">BBVA</option>
+                                    <option value="Banco de Occidente">Banco de Occidente</option>
+                                    <option value="Lulo Bank">Lulo Bank</option>
+                                    <option value="RappiPay">RappiPay</option>
+                                    <option value="Otro">Otro (Especificar en descripción)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-6 mb-3">
+                                <label id="id_monto_label" for="id_monto_display" class="form-label text-muted">
+                                    {% if selected_tipo == 'penalidad' %}Monto de la Penalidad{% else %}Monto de la Reserva{% endif %}
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted">$</span>
+                                    <input type="text" id="id_monto_display" class="form-control bg-light" readonly placeholder="Selecciona una reserva para ver el valor" value="">
+                                </div>
+                                <small class="form-text text-muted"><i class="bi bi-shield-check text-success me-1"></i>Monto verificado y fijado automáticamente.</small>
+                            </div>
+                            <div class="form-group col-md-6 mb-3">
+                                <label for="id_imagen_comprobante" class="form-label requiredField">Imagen o Captura del Comprobante<span class="asteriskField">*</span></label>
+                                <input type="file" name="imagen_comprobante" class="clearablefileinput form-control" accept="image/png, image/jpeg, image/webp, application/pdf" required id="id_imagen_comprobante">
+                                <small class="form-text text-muted">Archivos permitidos: PNG, JPG, JPEG, WebP, PDF (Máx. 10 MB).</small>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-12 mb-3">
+                                <label for="id_descripcion" class="form-label">Notas o Detalles Adicionales</label>
+                                <textarea name="descripcion" cols="40" rows="3" class="textarea form-control" id="id_descripcion"></textarea>
+                                <small class="form-text text-muted">Si seleccionaste "Otro" en banco, especifícalo aquí.</small>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-5 ms-auto mt-3">
+                                <button type="submit" class="btn btn-success w-100 rounded-pill py-3 fw-bold shadow-sm">Enviar Reporte</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="{% static 'js/enviar_comprobante.js' %}"></script>
+{% endblock %}
